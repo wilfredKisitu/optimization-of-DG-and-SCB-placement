@@ -1,0 +1,84 @@
+# Data files - exclude large datasets
+data/
+*.csv
+*.xlsx
+*.xls
+*.json
+*.h5
+*.hdf5
+*.mat
+*.pkl
+*.pickle
+
+# Original documents and proposals
+revised_research_proposal_latex.pdf
+*.pdf
+research_proposal*
+original_proposal*
+
+# Python cache and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+.project
+.pydevproject
+.settings/
+*.sublime-project
+*.sublime-workspace
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.hypothesis/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb
+
+# Results and outputs (optional - uncomment to track)
+# results/
+# outputs/
+# logs/
+
+# Windows
+Thumbs.db
+
+# System files
+*.Zone.Identifier
