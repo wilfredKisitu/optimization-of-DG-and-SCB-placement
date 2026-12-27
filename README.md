@@ -440,12 +440,6 @@ Contributions welcome! Areas for enhancement:
 
 This work is provided for research and educational purposes under the Makerere University Master's program.
 
-## Authors
-
-- **Implementation**: This project
-- **Supervision**: Dr. Donna Namujju, Dr. Tonny Ssettumba
-- **Original Proposal**: Ojok Badys (2026)
-- **Institution**: Makerere University, Uganda
 
 ## Contact
 
