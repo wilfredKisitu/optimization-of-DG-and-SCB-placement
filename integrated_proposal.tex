@@ -1,0 +1,630 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,hmargin=0.72in,vmargin=0.65in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{algorithm}
+\usepackage{float} % [H] keeps each float where it is discussed
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{hyperref}
+\usepackage[all]{hypcap} % table links land at the top of the table, not at its caption
+\usepackage{microtype}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Optimal Allocation of Distributed Generation and Shunt Capacitors for Power Loss Minimization in Distribution Networks},
+  pdfauthor={Ojok Badys}
+}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{0.1em}
+\setlist{nosep,leftmargin=*}
+\renewcommand{\arraystretch}{1.12}
+\linespread{1.0}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\DeclareRobustCommand{\litref}[2]{\hyperlink{cite.ref:#1}{#2}}
+
+% Places a node on the cover at a distance (x,y) from the top-left page corner.
+\newcommand{\coveritem}[4][]{\node[inner sep=0pt,#1] at ([xshift=#2bp,yshift=-#3bp]current page.north west) {#4};}
+\newcommand{\coverfont}[1]{\fontsize{#1}{#1}\selectfont}
+\newcommand{\signline}[2]{\coverfont{12}#1\hspace{6bp}\makebox[#2bp]{\dotfill}}
+
+\begin{document}
+\begin{titlepage}
+\null
+\begin{tikzpicture}[remember picture,overlay]
+  \coveritem{297.6}{124}{\includegraphics[width=135bp]{images/logo.png}}
+  \coveritem{141.5}{126}{\coverfont{17.28}MAKERERE}
+  \coveritem{454}{126}{\coverfont{17.28}UNIVERSITY}
+  \coveritem{297.6}{218}{\coverfont{14.4}Optimal Allocation of Distributed Generation and Shunt Capacitors for Power}
+  \coveritem{297.6}{241}{\coverfont{14.4}Loss Minimization in Distribution Networks}
+  \coveritem{297.6}{293}{\coverfont{14.4}BY}
+  \coveritem{297.6}{331}{\coverfont{14.4}Ojok Badys}
+  \coveritem{297.6}{355}{\coverfont{12}(REG NO. 2025/HD08/24484U)}
+  \coveritem{297.6}{379}{\signline{Signature}{138}}
+  \coveritem{297.6}{403}{\signline{Date}{138}}
+  \coveritem[anchor=west]{57}{477}{\coverfont{12}Dr.\ Donna Namujju}
+  \coveritem[anchor=west]{57}{501}{\signline{Signature}{137}}
+  \coveritem[anchor=west]{57}{524}{\signline{Date}{163}}
+  \coveritem[anchor=west]{322}{477}{\coverfont{12}Dr.\ Tonny Ssettumba}
+  \coveritem[anchor=west]{322}{501}{\signline{Signature}{137}}
+  \coveritem[anchor=west]{322}{524}{\signline{Date}{163}}
+  \coveritem{297.6}{605}{\coverfont{12}A Research Proposal Submitted to the Directorate of Research and Graduate Training in}
+  \coveritem{297.6}{623}{\coverfont{12}Partial Fulfillment for Requirements of the Award of Master of Science in Power Systems}
+  \coveritem{297.6}{641}{\coverfont{12}Engineering of Makerere University}
+  \coveritem{297.6}{716}{\coverfont{12}December 2026}
+  \coveritem{297.6}{739}{\coverfont{12}Kampala Uganda}
+\end{tikzpicture}
+\end{titlepage}
+
+\section*{Declaration}
+\phantomsection
+\addcontentsline{toc}{section}{Declaration}
+I, \textbf{Ojok Badys} (Registration No. 2025/HD08/24484U), declare that this research proposal is my own original work and that it has not been submitted to Makerere University or any other institution for the award of a degree or any other academic qualification. All sources of information used in this proposal have been duly acknowledged through citations and references.
+
+\vspace{3em}
+\noindent Signature: \makebox[6cm]{\dotfill}
+
+\vspace{1.5em}
+\noindent Date: \makebox[6cm]{\dotfill}
+\newpage
+
+\section*{Abstract}
+\phantomsection
+\addcontentsline{toc}{section}{Abstract}
+Radial distribution networks experience considerable technical power losses and voltage drops. Coordinated placement of distributed generation (DG) and shunt capacitor banks (SCBs) can mitigate both, but many planning studies assume constant loads, fixed DG injection, or unity power factor, and rely on few decision variables. Installation plans derived under these assumptions may be infeasible or unreliable under real operating conditions. This study aims to develop and evaluate a multi-scenario method for the simultaneous allocation of DG and SCB assets under variable demand, intermittent renewable generation, and non-unity power-factor operation. The IEEE 33-bus radial network will be modelled with hourly demand and weather-linked renewable-generation scenarios. A particle swarm optimization algorithm will select one fixed installation plan by minimizing a normalized objective comprising expected energy loss, voltage deviation, and lifecycle cost, subject to power balance, bus-voltage, branch-current, inverter-capability, power-factor, and discrete capacitor-step constraints. Only DG dispatch and capacitor switching will vary between scenarios and hours. The selected plan will then be frozen and tested on independent scenarios through Monte Carlo evaluation against uncompensated, DG-only, SCB-only, single-scenario, and scenario-specific idealized cases, with repeated optimization runs to assess robustness. Economic performance will be assessed over a 20-year horizon in Uganda Shillings using lifecycle cost and net present benefit. The study is expected to provide a transparent and reproducible planning procedure that distinguishes long-term investment decisions from operating settings, and to establish the technical and economic value of joint DG--SCB allocation for distribution-network planning.
+
+\medskip
+\noindent\textbf{Keywords:} distributed generation; shunt capacitor banks; distribution networks; power loss minimization; particle swarm optimization; multi-scenario planning; lifecycle cost.
+\newpage
+
+\tableofcontents
+\newpage
+
+% The two lists share a page with the nomenclature to stay within 20 pages.
+\phantomsection
+\addcontentsline{toc}{section}{List of Figures}
+\listoffigures
+\phantomsection
+\addcontentsline{toc}{section}{List of Tables}
+\listoftables
+
+\section*{Nomenclature}
+\phantomsection
+\addcontentsline{toc}{section}{Nomenclature}
+\begingroup
+\renewcommand{\theHtable}{nomenclature} % keep its link target distinct from Table 1
+\begin{longtable}{p{0.18\textwidth}p{0.72\textwidth}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning}\\
+\midrule
+$b\in\mathcal{B}$ & Bus index; $\mathcal{B}=\{1,\ldots,33\}$.\\
+$l\in\mathcal{L}$ & Feeder branch index; $\mathcal{L}=\{1,\ldots,32\}$.\\
+$g\in\mathcal{G}$ & Distributed-generation unit index.\\
+$s\in\mathcal{S}$ & Operating-scenario index, representing paired weather and demand.\\
+$t\in\mathcal{T}$ & Hourly time-step index; $\Delta t=1$ hour.\\
+$y\in\{1,\ldots,Y\}$ & Project year, with planning horizon $Y=20$.\\
+$x$ & Fixed installation decisions for DG and SCB assets.\\
+$u_{s,t}$ & Scenario- and time-dependent operating decisions.\\
+$P_{g,s,t},Q_{g,s,t}$ & Active and reactive DG dispatch.\\
+$S_g,P_g$ & Installed inverter apparent-power and active-power ratings.\\
+$n_b,q_{\mathrm{step}}$ & Installed integer SCB step count and rating per step (50 kvar).\\
+$u_{c,b,s,t}$ & Number of energized SCB steps, $0\le u_{c,b,s,t}\le n_b$.\\
+$V_{b,s,t},I_{l,s,t}$ & Bus voltage magnitude and branch current.\\
+$E_{\mathrm{loss}},VD,LCC$ & Expected energy loss, voltage deviation, and lifecycle cost.\\
+$\pi_s$ & Probability weight of scenario $s$, with $\sum_s\pi_s=1$.\\
+$d$ & Real annual discount rate.\\
+\bottomrule
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1} % the uncaptioned nomenclature must not take a table number
+
+\newpage
+\section{Introduction}
+\subsection{Background}
+Losses in transmission and distribution networks account for a significant share of the energy handled by power systems. Ideally, they should lie between 3\% and 6\% of total generated power, yet in practice they are approximately 10\% in developed countries and 20\% in developing countries. About 25\% of total losses occur in transmission systems and substations, while 75\% occur in distribution systems (\litref{ardakan}{Ardakan et al., 2026}). Distribution feeders are particularly exposed because they operate at lower voltages and therefore carry higher currents than transmission networks, and because low-voltage distribution lines are long relative to high-voltage transmission lines. Improving distribution-system efficiency through loss minimization is consequently important. Technical losses include resistive heating in lines and equipment, whereas non-technical losses include theft, metering error, and billing losses. This study addresses technical losses, especially the active and reactive losses associated with feeder operation (\litref{sadiq}{Sadiq \& Antar, 2024}; \litref{parvizi}{Parvizi et al., 2025}).
+
+Several methods of reducing distribution losses have been investigated, including phase balancing, network reconfiguration, voltage upgrading, distributed generation (DG), and shunt capacitor banks (SCBs). Phase balancing distributes loads evenly across three-phase circuits. Network reconfiguration changes the feeder topology to provide more favourable current paths. Voltage upgrading reduces line currents by raising the operating voltage of existing lines. SCBs and DG inject controlled reactive and active power, respectively, into the distribution network (\litref{sadiq}{Sadiq \& Antar, 2024}). This study focuses on the simultaneous allocation of DG and SCBs in modern power systems.
+
+SCBs compensate for inadequate reactive power and are widely used to minimize losses and reduce voltage drops. For instance, \litref{parvizi}{Parvizi et al.\ (2025)} report a reduction in losses on a radial distribution feeder from 14.73\% to 3.21\% after a correctly rated capacitor bank was installed at an appropriate location. However, an imbalance between inductive and capacitive reactive power adversely affects the network through additional losses, poor voltage profiles, and higher tariffs. DG, in turn, installs power sources close to load centres, including wind turbines, photovoltaic (PV) systems, biomass, geothermal energy, fuel cells, and small hydro-turbines. It can reduce active power losses, control voltage drops, and improve power quality. These benefits depend on optimal installation: excessive or poorly located injection can increase losses, create reverse power flow, or cause voltage violations (\litref{leghari}{Leghari et al., 2022}; \litref{ieee}{IEEE, 2018}).
+
+Optimal simultaneous allocation of DG and SCBs involves multiple decision variables subject to technical and economic constraints (\litref{sajjadi}{Sajjadi et al., 2013}). The decision variables include DG and SCB sizes, locations, numbers of units, power factor, and DG type. The constraints include power balance, bus-voltage limits, branch-current and power-flow limits, and equipment size limits. Contemporary studies formulate the allocation as a single- or multi-objective problem that can be solved with algorithms such as genetic algorithms, particle swarm optimization, tabu search, fuzzy logic, and wavelet neural networks.
+
+\litref{leghari}{Leghari et al.\ (2022)} note that the literature largely prioritizes only SCB location, SCB size, DG location, and DG size. Considering few variables simplifies the optimization problem but can yield sub-optimal placement and rating of DG and SCB units, with long-term adverse effects on network operation. Many studies also assume constant active-power injection from DG, which does not represent intermittent sources such as PV systems and wind turbines, and neglect variation in loading by assuming fixed load conditions. The planning problem must therefore account for operating variability and equipment capability.
+
+Joint DG--SCB allocation is a non-linear, mixed discrete-continuous planning problem. Its practical value depends on whether the selected locations and ratings are physically installable, whether dispatch respects inverter limits and capacitor discreteness, and whether performance is evaluated under operating conditions not used to select the plan.
+
+\subsection{Problem Statement}
+Radial distribution networks with high resistance-to-reactance ratios are susceptible to technical losses, feeder-end voltage drops, and inefficient reactive-power flows. Variable customer demand and weather-dependent renewable generation make long-term asset planning more difficult. A plan sized independently for each operating scenario would not be implementable: installed equipment cannot be relocated or resized whenever the load or renewable output changes.
+
+Planning formulations can also obscure feasibility when they omit explicit inverter active--reactive capability and power-factor limits, treat capacitor capacity as continuous, or combine losses, voltage deviation, and investment cost without normalization. These omissions can produce plans that are technically infeasible, economically misleading, or unreliable under changed operating conditions. This research therefore develops and evaluates a multi-scenario method that selects one fixed joint DG--SCB installation plan, while allowing only operational dispatch and capacitor switching to vary by scenario and hour.
+
+\subsection{Main Objective}
+To develop and evaluate a multi-scenario planning method for the simultaneous allocation of DG and SCB assets in a radial distribution network, accounting for variable demand, intermittent renewable generation, non-unity power-factor operation, technical constraints, and lifecycle costs.
+
+\subsection{Specific Objectives}
+\begin{enumerate}[label=\alph*)]
+  \item Model and verify the IEEE 33-bus radial distribution test network and construct physically bounded, time-varying demand and renewable-generation scenarios (PV as primary source; wind where suitable data permit).
+  \item Formulate and solve a normalized multi-objective joint DG--SCB planning problem that separates fixed installation decisions from scenario-dependent operation and represents inverter capability, power-factor limits, discrete capacitor steps, and network constraints.
+  \item Validate and compare the selected fixed plan with uncompensated, DG-only, SCB-only, deterministic nominal-scenario, and scenario-specific idealized alternatives using independent evaluation scenarios and repeated optimization runs.
+  \item Quantify technical and lifecycle-economic performance, including annual energy-loss savings, capital investment, operation and maintenance, replacement, and discounted net benefits.
+\end{enumerate}
+
+\subsection{Research Questions}
+\begin{enumerate}[label=\alph*)]
+  \item How accurately can the IEEE 33-bus benchmark be reproduced and extended with time-varying demand, PV/wind availability, and explicit DG reactive-power capability?
+  \item Which fixed DG and SCB installation decisions provide the best trade-off among energy losses, voltage deviation, and lifecycle cost across development scenarios?
+  \item How does the selected fixed joint plan compare with uncompensated, single-asset, deterministic, and scenario-specific idealized alternatives on independent evaluation scenarios?
+  \item What are the net-present lifecycle costs and benefits of the proposed plan under the stated energy-price, asset-life, maintenance, replacement, and discount-rate assumptions?
+\end{enumerate}
+
+\subsection{Significance of the Study}
+Technically, the study will provide a transparent and reproducible procedure for coordinating active- and reactive-power resources in a radial feeder. It will distinguish long-term installation decisions from operating settings that may change hourly or daily. Economically, it will assess direct avoided technical energy-loss costs alongside asset investment and lifecycle expenses. Quantitative claims will be limited to costs and benefits represented in the model; avoided outage costs, tariff reductions, or equipment-life extension will not be claimed without separate evidence.
+
+\subsection{Justification and Research Contribution}
+Joint DG--SCB allocation has been extensively studied, and this work does not claim to invent a new PSO algorithm. Its applied contribution is a coherent, reproducible planning and evaluation workflow on the IEEE 33-bus benchmark that:
+\begin{enumerate}[label=(\roman*)]
+  \item holds one installation vector fixed across all development scenarios;
+  \item represents inverter $P$--$Q$ capability and non-unity power-factor bounds explicitly;
+  \item represents SCB ratings as discrete steps;
+  \item pairs weather-linked renewable availability with time-varying demand and separates development from evaluation data;
+  \item compares the frozen plan with defined C0--C5 cases across repeated optimization seeds; and
+  \item evaluates lifecycle costs without counting DG generation as a second avoided-loss benefit.
+\end{enumerate}
+These elements address implementation and evaluation gaps identified in the literature without overstating novelty (\litref{leghari}{Leghari et al., 2022}).
+
+\subsection{Conceptual Framework}
+The study links four stages. \textbf{System inputs} comprise the IEEE 33-bus network, hourly active and reactive demand, renewable availability, equipment costs and ratings, and voltage, thermal, and power-factor limits. The \textbf{fixed planning layer} uses development scenarios to select a single installation vector $x$ containing DG bus locations, technologies and ratings, together with SCB locations and integer step counts. The \textbf{operational and evaluation layer} determines feasible scenario-specific DG dispatch and capacitor states within the installed limits, solves AC power flow, and evaluates the frozen plan on independent scenarios. The \textbf{outputs} comprise energy losses, voltage deviation, branch loading, feasibility, lifecycle cost, net present benefit, and statistical comparisons. \autoref{fig:conceptual-framework} shows this workflow.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.2cm,
+  stage/.style={
+    draw=black!45,
+    rounded corners=2mm,
+    line width=0.8pt,
+    text width=16.5cm,
+    align=left,
+    inner sep=4pt,
+    font=\footnotesize
+  },
+  flow/.style={-{Stealth[length=2mm]}, line width=0.8pt, draw=black!65}
+]
+\node[stage,fill=blue!6] (inputs) {
+  {\color{blue!65!black}\bfseries 1. SYSTEM INPUTS}\\
+  IEEE 33-bus topology and branch $R/X$ data; hourly active/reactive demand and weather-linked PV/wind availability; asset ratings, costs, and network limits.
+};
+\node[stage,fill=green!7,below=of inputs] (planning) {
+  {\color{green!40!black}\bfseries 2. FIXED PLANNING LAYER}\\
+  PSO selects $x$: DG locations, technologies, and installed ratings, plus SCB locations and integer 50-kvar steps. Each candidate installation plan is held fixed across development scenarios $S_{\mathrm{dev}}$.
+};
+\node[stage,fill=orange!9,below=of planning] (operation) {
+  {\color{orange!70!black}\bfseries 3. SCENARIO-DEPENDENT OPERATION}\\
+  For each scenario $s$ and hour $t$, determine feasible DG dispatch $(P,Q)$ and energized capacitor steps $u_{s,t}$, then solve AC power flow. Operating settings may change; installed assets $x$ do not.
+};
+\node[stage,fill=violet!7,below=of operation] (evaluation) {
+  {\color{violet!70!black}\bfseries 4. FROZEN-PLAN VALIDATION}\\
+  Freeze the selected plan $x^*$ and evaluate it on independent scenarios $S_{\mathrm{eval}}$. Compare C0--C5; C5 is an idealized scenario-specific oracle, not a buildable plan. Repeat PSO runs and extend Monte Carlo batches to the stated convergence rule.
+};
+\node[stage,fill=cyan!7,below=of evaluation] (outputs) {
+  {\color{cyan!45!black}\bfseries 5. TECHNICAL--ECONOMIC OUTPUTS}\\
+  Technical: energy losses, voltage deviation, line loading, and feasibility. Economic: lifecycle cost and net present benefit. Robustness: means, percentiles, confidence intervals, and variation across seeds.
+};
+\draw[flow] (inputs.south)--(planning.north);
+\draw[flow] (planning.south)--(operation.north);
+\draw[flow] (operation.south)--(evaluation.north);
+\draw[flow] (evaluation.south)--(outputs.north);
+\end{tikzpicture}
+\caption[DG--SCB planning and evaluation workflow]{Study workflow separating the fixed DG--SCB installation plan from scenario-dependent operation and independent evaluation.}
+\label{fig:conceptual-framework}
+\end{figure}
+
+\subsection{Scope and Delimitations}
+The test system is the balanced radial IEEE 33-bus benchmark (\litref{baran}{Baran \& Wu, 1989}; \litref{matpower}{MATPOWER case33bw}), with PV and wind DG options, inverter reactive capability, discrete SCB steps, hourly operating scenarios, and a 20-year economic horizon. PV is the primary renewable source; if suitable wind data or a documented turbine curve are unavailable, wind is examined only as a sensitivity extension. In this study, ``reconfiguration'' means adding DG and SCB assets at existing buses; switch-based feeder-topology reconfiguration is excluded so that the effect of asset allocation can be evaluated separately. Results are transferable to radial medium-voltage feeders with similar electrical characteristics, not automatically to all distribution networks.
+
+The study excludes unbalanced three-phase analysis, protection coordination, islanded operation, harmonic distortion, non-technical losses, outage-cost valuation, and detailed equipment aging. The implementation and analysis are scheduled for January--May 2027, as set out in the work plan in \autoref{tab:workplan}.
+
+\clearpage
+\section{Literature Review}
+\subsection{Power System Losses}
+Power losses are the difference between energy injected into a network and energy delivered to end users. They are commonly divided into technical and non-technical losses. Technical losses result from physical dissipation in network components. Fixed technical losses include transformer core, dielectric, and corona losses, while load-dependent losses include conductor and transformer-winding resistance. Phase imbalance and waveform distortion can further increase conductor currents and resistive losses (\litref{parvizi}{Parvizi et al., 2025}; \litref{seo}{Seo \& Cha, 2022}). For a balanced branch, active resistive loss is proportional to $I^2R$; consequently, it rises quadratically with current magnitude.
+
+Non-technical losses arise from electricity theft, meter tampering, inaccurate readings, billing errors, unmetered consumption, and non-payment. These losses affect utility revenue and measured energy balances but are not the physical feeder losses calculated by an AC power-flow model. Reviews of loss mitigation distinguish these administrative and commercial causes from technical network losses (\litref{massoud}{Massoud et al., 2024}; \litref{sadiq}{Sadiq \& Antar, 2024}). The present study therefore evaluates technical active and reactive losses and does not infer non-technical loss reductions from its results.
+
+\subsection{Loss Minimization in Distribution Networks}
+Several engineering interventions target different loss mechanisms:
+\begin{itemize}
+  \item \textbf{Phase balancing} redistributes single-phase loads or changes phase connections to reduce phase-current imbalance. Demand-side measures and phase-compensation equipment are additional approaches; their effectiveness depends on phase-specific measurements and network configuration (\litref{seo}{Seo \& Cha, 2022}).
+  \item \textbf{Feeder reconfiguration} changes switch states to establish a different radial operating topology, for example to reduce losses or restore service. The classical distribution-system treatment by \litref{baran}{Baran and Wu (1989)} provides a benchmark for this class of problem. More recent work studies active medium- and low-voltage networks and mutual support among feeders (\litref{ardakan}{Ardakan et al., 2026}). Topology changes are distinct from the asset-allocation problem addressed here.
+  \item \textbf{Conductor upgrading} can reduce line resistance by increasing conductor cross-section, but the investment must be assessed jointly with system operating constraints. \litref{tostado}{Tostado-V\'eliz et al.\ (2023)} formulate conductor selection together with distribution-network reconfiguration, illustrating that infrastructure choices can be coupled.
+  \item \textbf{Voltage upgrading} reduces current for a given transferred power, but requires coordinated decisions about voltage levels and equipment. \litref{majeed}{Majeed et al.\ (2019)} examine migration from low- to high-voltage distribution using transformer selection and linear programming.
+\end{itemize}
+These alternatives can reduce losses but require different data and investment decisions. To isolate the effect of coordinated active and reactive compensation, this study holds feeder topology and conductor selection fixed and evaluates DG and SCB placement only (\litref{sadiq}{Sadiq \& Antar, 2024}).
+
+\subsubsection{Distributed Generation and Shunt Capacitor Banks}
+DG places generation close to demand and includes technologies such as photovoltaic (PV), wind, biomass, fuel cells, and small hydro. The present work focuses on PV and wind because their availability varies with meteorological conditions. PV output depends on irradiance and cell temperature; wind output depends on hub-height wind speed and the turbine power curve. Inverter-interfaced DG may also provide reactive-power support, subject to its apparent-power capability and interconnection settings. DG integration therefore affects protection and voltage-management requirements as well as losses (\litref{alotaibi}{Alotaibi \& Attia, 2020}; \litref{ieee}{IEEE, 2018}). Broader reviews of renewable integration describe the changes to traditional one-way power flows that accompany increasing distributed generation (\litref{dileo}{Di Leo et al., 2026}).
+
+SCBs inject reactive power locally to offset part of the inductive demand. Fixed banks provide constant compensation, while mechanically or power-electronically switched banks can respond to changing operating conditions. Planning studies emphasize that location, rating, and switching strategy determine whether capacitor installation improves voltage and reduces losses; excessive compensation may instead cause overvoltage or additional losses (\litref{malgaroli}{Malgaroli et al., 2026}; \litref{mosbah}{Mosbah et al., 2025}). For that reason, this proposal treats installed capacitor capacity as discrete steps and distinguishes installed steps from the steps energized in each operating interval.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{images/figure2_capacity_impact.pdf}
+\caption[Effect of DG and SCB capacity on losses and voltage deviation]{Qualitative reconstruction of the capacity--performance trends attributed to \litref{leghari}{Leghari et al.\ (2022)} in the source proposal. Curve values are approximate readings from the supplied illustration, not underlying source data or results of this study. Markers show illustrative minima.}
+\label{fig:dg-scb-sizing-impact}
+\end{figure}
+
+The value of joint planning is supported by comparative studies. \litref{naik}{Naik et al.\ (2013)}, as reported in the review by \litref{leghari}{Leghari et al.\ (2022)}, give loss reductions of 14.3\%, 62.0\%, and 74.5\% for SCB-only, DG-only, and combined placement, respectively, and report corresponding average per-bus voltage improvements of 0.54\%, 2.77\%, and 3.07\%. These are study-specific results rather than performance targets for the present work; network assumptions and objective definitions must be considered before comparing percentages. Figure~\ref{fig:dg-scb-sizing-impact} illustrates the non-monotonic relationship between asset capacity, losses, and voltage deviation. \litref{leghari}{Leghari et al.\ (2022)} survey the broader simultaneous-allocation literature and identify the variety of decision variables, constraints, and optimization approaches used.
+
+Later contributions address additional contexts and operating details. \litref{malika}{Malika et al.\ (2024)} study DG and shunt-capacitor placement in microgrid distribution planning; \litref{manandhar}{Manandhar et al.\ (2023)} consider network reconfiguration with DG integration; and \litref{yadav}{Yadav and Das (2025)} examine multi-objective placement with voltage-dependent nonlinear loads. Together these works demonstrate that joint placement is an established research area whose formulations may be extended to particular network, load, or operating models. The present contribution is narrower: to integrate fixed asset planning, variable scenarios, explicit capability limits, and independent comparative evaluation within one reproducible IEEE 33-bus study.
+
+\subsection{Decision Variables and Constraints}
+Optimization variables determine both the installed assets and the operating state evaluated by the network model. Common planning choices include the number, type, location, and capacity of DG units and the number, location, and rating of capacitor banks. Studies have also considered power factor, voltage stability, network reconfiguration, and voltage-dependent load representation (\litref{leghari}{Leghari et al., 2022}; \litref{malika}{Malika et al., 2024}; \litref{sajjadi}{Sajjadi et al., 2013}; \litref{manandhar}{Manandhar et al., 2023}; \litref{yadav}{Yadav \& Das, 2025}). Selecting only location and size can simplify a search, but does not by itself specify whether the resulting assets can operate across changing load and renewable conditions.
+
+The formulation in this proposal therefore separates fixed planning decisions from operational decisions. The fixed vector includes DG bus, technology, unit count, active and apparent-power ratings, and SCB bus and discrete kvar steps. The operating vector includes scenario- and time-dependent DG active/reactive dispatch and capacitor states. Feasibility is assessed using active and reactive power balance, bus-voltage limits, branch thermal limits, renewable availability, DG unit and inverter capability, power-factor bounds, discrete SCB steps, per-bus capacity, and budget limits. The selected fixed plan is common to development scenarios; only operating settings may adapt to conditions. This distinction addresses the practical difference between infrastructure that is built once and controls that may change during operation.
+
+\subsection{Contemporary Optimization Frameworks}
+Optimization methods for DG and capacitor allocation include analytical and sensitivity-based approaches, mathematical programming, and metaheuristics. Conventional formulations can be effective when the model structure and search space permit, whereas mixed discrete decisions and non-convex AC network behavior often motivate population-based methods. Reviews compare genetic algorithms, PSO, differential evolution, simulated annealing, and hybrid approaches for joint DG--capacitor placement (\litref{darwazeh}{Darwazeh et al., 2022}; \litref{leghari}{Leghari et al., 2022}). \litref{sajjadi}{Sajjadi et al.\ (2013)}, for example, formulate simultaneous placement with a voltage-stability index, illustrating how the selected performance measures shape the allocation problem.
+
+PSO, introduced by \litref{kennedy}{Kennedy and Eberhart (1995)}, is a derivative-free swarm method. Each particle updates its position using its own best-known point and the best point found by the swarm:
+\begin{align}
+V_i(t+1)&=wV_i(t)+c_1r_1\bigl(pbest_i-X_i(t)\bigr)
++c_2r_2\bigl(gbest-X_i(t)\bigr),\\
+X_i(t+1)&=X_i(t)+V_i(t+1),
+\end{align}
+where $w$ is the inertia weight, $c_1,c_2$ are acceleration coefficients, and $r_1,r_2\in[0,1]$ are random values.
+
+\subsection{Synthesis, Literature Comparison, and Research Gaps}
+The literature establishes DG and SCB placement, feeder reconfiguration, and multi-objective optimization as active areas of distribution research. It further shows that outcomes depend on technologies, load models, network limits, and performance measures.
+
+Relevant examples include joint-allocation reviews (\litref{leghari}{Leghari et al., 2022}), voltage-stability-oriented placement (\litref{sajjadi}{Sajjadi et al., 2013}), microgrid planning (\litref{malika}{Malika et al., 2024}), network reconfiguration with DG (\litref{manandhar}{Manandhar et al., 2023}), and nonlinear-load-aware multi-objective placement (\litref{yadav}{Yadav \& Das, 2025}). Rather than claiming that joint placement is new, this proposal focuses on integrating complementary modeling requirements in one evaluation workflow.
+
+The specific research gap addressed is the need to distinguish a buildable, fixed installation plan from scenario-dependent operation and then evaluate that plan independently of the scenarios used to select it. This study combines that separation with explicit inverter capability and power-factor constraints, discrete capacitor steps, normalized technical-economic objectives, and held-out comparisons. \autoref{tab:literature} summarizes how selected sources inform the study.
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.39\textwidth}Y}
+\toprule
+\textbf{Source} & \textbf{Relevant contribution} & \textbf{Role in this study}\\
+\midrule
+\litref{sadiq}{Sadiq \& Antar (2024)}; \litref{parvizi}{Parvizi et al.\ (2025)}; \litref{massoud}{Massoud et al.\ (2024)} & Distinguish technical losses and their mitigation from commercial and administrative losses. & Define the technical-loss focus and delimit what is measured.\\
+\litref{seo}{Seo \& Cha (2022)}; \litref{baran}{Baran \& Wu (1989)}; \litref{ardakan}{Ardakan et al.\ (2026)} & Phase compensation and feeder reconfiguration methods. & Context for alternative loss interventions; topology and phase balancing are outside the present scope.\\
+\litref{majeed}{Majeed et al.\ (2019)}; \litref{tostado}{Tostado-V\'eliz et al.\ (2023)} & Voltage-level and conductor-selection interventions. & Motivate holding network infrastructure fixed to isolate DG--SCB allocation.\\
+\litref{naik}{Naik et al.\ (2013)}; \litref{leghari}{Leghari et al.\ (2022)} & Comparative evidence and review of joint DG--capacitor allocation. & Establish the basis for coordinated planning and for comparisons that state their limits.\\
+\litref{alotaibi}{Alotaibi \& Attia (2020)}; \litref{dileo}{Di Leo et al.\ (2026)}; \litref{ieee}{IEEE (2018)} & DG integration, grid impacts, and interconnection capability. & Inform renewable operation and inverter limits.\\
+\litref{malgaroli}{Malgaroli et al.\ (2026)}; \litref{mosbah}{Mosbah et al.\ (2025)} & Capacitor-bank planning under feeder and operating variations. & Motivate location, rating, and switching constraints.\\
+\litref{sajjadi}{Sajjadi et al.\ (2013)}; \litref{malika}{Malika et al.\ (2024)}; \litref{manandhar}{Manandhar et al.\ (2023)}; \litref{yadav}{Yadav \& Das (2025)} & Joint placement in voltage-stability, microgrid, reconfiguration, and nonlinear-load settings. & Identify related formulations while distinguishing this study's fixed-plan evaluation.\\
+\litref{darwazeh}{Darwazeh et al.\ (2022)}; \litref{kennedy}{Kennedy \& Eberhart (1995)} & Review of optimization methods and original PSO method. & Ground the selected solver; no novelty claim is made for PSO.\\
+This study & Fixed installation vector, explicit capability and discrete SCB constraints, independent testing, and lifecycle assessment. & Applied integration and comparative evaluation on the IEEE 33-bus benchmark.\\
+\bottomrule
+\end{tabularx}
+\caption[Selected literature and research contribution]{Selected literature and the specific contribution of the proposed research.}
+\label{tab:literature}
+\end{table}
+
+\clearpage
+\section{Methodology}
+This applied computational study has four stages: (1) verify the benchmark network and generate operating scenarios; (2) optimize one fixed DG--SCB plan using normalized multi-objective PSO; (3) freeze and evaluate the plan on independent scenarios against defined alternatives; and (4) assess lifecycle costs and benefits.
+
+\subsection{Optimization Variables and Measures}
+The planning vector $x$ is selected once and held constant across scenarios. The operational vector $u_{s,t}$ may vary with scenario and hour, but cannot change installed equipment:
+\begin{align}
+x&=[x_{\mathrm{DG}},x_{\mathrm{SCB}}],\quad
+x_{\mathrm{DG}}=(y_{g,b},z_{g,\mathrm{type}},P_g,S_g),\quad
+x_{\mathrm{SCB}}=(c_b,n_b),\\
+u_{s,t}&=\left[P_{g,s,t},Q_{g,s,t},u_{c,b,s,t}\right].
+\end{align}
+Here $y_{g,b}$ and $c_b$ are binary installation indicators; $z_{g,\mathrm{type}}$ selects PV or wind; $P_g$ and $S_g$ are DG active and inverter apparent-power ratings; $n_b$ is the installed integer SCB step count; and $u_{c,b,s,t}\in\{0,\ldots,n_b\}$ is the number of energized steps. Capacitor reactance in ohms is distinct from reactive-power rating in kvar. \autoref{tab:variables} classifies these variables, the resulting network states, and the performance measures.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{p{0.22\textwidth}p{0.20\textwidth}YY}
+\toprule
+\textbf{Category} & \textbf{Symbol} & \textbf{Type / unit} & \textbf{Role}\\
+\midrule
+DG planning (fixed) & $y_{g,b},z_{g,\mathrm{type}}$ & Binary & DG bus and technology selection.\\
+DG planning (fixed) & $P_g,S_g$ & Continuous; kW, kVA & Installed active and apparent-power ratings.\\
+SCB planning (fixed) & $c_b,n_b$ & Binary, integer & SCB location and installed step count.\\
+DG operation & $P_{g,s,t},Q_{g,s,t}$ & Continuous; kW, kvar & Available active and reactive dispatch.\\
+SCB operation & $u_{c,b,s,t}$ & Integer, $0$ to $n_b$ & Energized capacitor steps.\\
+Network state & $V_{b,s,t},I_{l,s,t}$ & p.u., A & Voltage and branch-current results.\\
+Measures & $E_{\mathrm{loss}},VD,LCC$ & kWh, p.u., UGX & Technical performance and lifecycle cost.\\
+\bottomrule
+\end{tabularx}
+\caption[Variables and performance measures]{Planning variables, operational variables, network states, and performance measures.}
+\label{tab:variables}
+\end{table}
+
+\subsection{IEEE 33-Bus Network and Scenario Development}
+The benchmark is the balanced radial IEEE 33-bus network with 12.66 kV nominal voltage, 3.715 MW active load, and 2.300 MVAr reactive load. The uncompensated AC power-flow solution will be checked against published reference values of approximately 202.67 kW active loss and 135.14 kvar reactive loss before compensation (\litref{baran}{Baran \& Wu, 1989}; \litref{matpower}{MATPOWER, n.d.}).
+
+Hourly operating scenarios pair weather-dependent renewable availability with demand:
+\begin{enumerate}
+  \item \textbf{PV availability:} Hourly plane-of-array irradiance $G_{\mathrm{POA}}(t)$ and cell temperature $T_{\mathrm{cell}}(t)$ for a representative Ugandan location are obtained from the \litref{nasa}{NASA POWER hourly service}. A PVWatts-type relation, following \litref{nrel}{NREL (2014)}, estimates available output:
+  \begin{equation}
+  P_{\mathrm{PV}}(t)=P_{\mathrm{dc},0}\frac{G_{\mathrm{POA}}(t)}{G_{\mathrm{ref}}}
+  \left[1+\gamma\bigl(T_{\mathrm{cell}}(t)-T_{\mathrm{ref}}\bigr)\right]\eta_{\mathrm{inv}},
+  \quad 0\le P_{\mathrm{PV}}(t)\le P_{\mathrm{PV}}^{\mathrm{rated}}.
+  \end{equation}
+  Output is bounded by the installed rating and set to zero when irradiance is insufficient.
+  \item \textbf{Wind availability:} Where included in the primary experiment, hourly wind availability is mapped through a specified turbine power curve with cut-in, rated, and cut-out speeds. If suitable data or a documented curve are unavailable, wind is treated as a sensitivity extension and the primary experiment focuses on PV.
+  \item \textbf{Demand:} Normalized daily and seasonal profiles scale benchmark bus active and reactive loads while preserving the base $P/Q$ ratio at each bus.
+  \item \textbf{Data separation and sampling:} Complete days from NASA POWER records for 2001--2024 are assigned to a 70\% development set and a 30\% independent evaluation set to prevent temporal leakage. The development set is reduced by $k$-medoids clustering to $|\mathcal{S}_{\mathrm{dev}}|=12$ representative days of $|\mathcal{T}|=24$ hours, with $\pi_s$ equal to each cluster's share of days. Evaluation begins with at least 1,000 profiles and proceeds in batches of 500 until mean energy loss and voltage deviation change by less than 1\% for three consecutive batches.
+\end{enumerate}
+
+\subsection{Normalized Multi-Objective Formulation}
+The objective combines expected energy loss, voltage deviation, and lifecycle cost. Each term is divided by a predeclared positive reference so that its units and numerical scale do not dominate the others:
+\begin{equation}
+\min_x F(x)=w_L\frac{E_{\mathrm{loss}}(x)}{E_{\mathrm{loss,base}}}
++w_V\frac{VD(x)}{VD_{\mathrm{base}}}
++w_C\frac{LCC(x)}{C_{\mathrm{ref}}},
+\qquad w_L+w_V+w_C=1.
+\end{equation}
+The initial weights are equal. For sensitivity analysis, each weight is varied over $\{0.20,0.33,0.60\}$, with the remaining weights renormalized to sum to one.
+
+Scenario weights satisfy $\sum_{s\in\mathcal{S}}\pi_s=1$. Expected energy loss and voltage deviation are defined as
+\begin{small}
+\begin{align}
+E_{\mathrm{loss}}(x)&=\sum_{s\in\mathcal{S}}\pi_s\sum_{t\in\mathcal{T}}P_{\mathrm{loss},s,t}\Delta t
+\quad[\mathrm{kWh}],\\
+VD(x)&=\sum_{s\in\mathcal{S}}\pi_s\frac{1}{|\mathcal{B}||\mathcal{T}|}
+\sum_{t\in\mathcal{T}}\sum_{b\in\mathcal{B}}|V_{b,s,t}-1.0|
+\quad[\mathrm{p.u.}].
+\end{align}
+\end{small}
+All technical constraints apply for every scenario and hour:
+\begin{small}
+\begin{align}
+P_{\mathrm{grid},s,t}+\sum_g P_{g,s,t}-\sum_b P_{L,b,s,t}
+&=P_{\mathrm{loss},s,t},\\
+Q_{\mathrm{grid},s,t}+\sum_g Q_{g,s,t}+\sum_b Q_{c,b,s,t}-\sum_b Q_{L,b,s,t}
+&=Q_{\mathrm{loss},s,t},\\
+0.95\le V_{b,s,t}&\le1.05\quad \forall b\in\mathcal{B},\\
+|I_{l,s,t}|&\le I_{l,\max}\quad \forall l\in\mathcal{L},\\
+0\le P_{g,s,t}&\le a_{g,s,t}P_g\quad \forall g\in\mathcal{G},\\
+P_{g,s,t}^{2}+Q_{g,s,t}^{2}&\le S_g^{2}\quad \forall g\in\mathcal{G},\\
+|Q_{g,s,t}|&\le P_{g,s,t}\tan\!\left(\arccos(PF_{\min})\right)
+\quad (P_{g,s,t}>0),\qquad PF_{\min}=0.95,\\
+u_{c,b,s,t}&\in\{0,1,\ldots,n_b\},\qquad n_b\in\{0,1,\ldots,10\},\\
+Q_{c,b,s,t}&=u_{c,b,s,t}\,q_{\mathrm{step}}
+\left(\frac{V_{b,s,t}}{V_{\mathrm{nom}}}\right)^2,\qquad
+q_{\mathrm{step}}=50~\mathrm{kvar}.
+\end{align}
+\end{small}
+Here $a_{g,s,t}\in[0,1]$ is renewable availability, the provisional inverter sizing ratio is $S_g/P_g=1.10$, and $n_b$ is a bounded nonnegative integer. Bus and unit counts, ratings, discrete steps, and budget are also bounded (\autoref{tab:parameters}). The normalizers $E_{\mathrm{loss,base}}$ and $VD_{\mathrm{base}}$ are the C0 values over $\mathcal{S}_{\mathrm{dev}}$, computed once before optimization, and $C_{\mathrm{ref}}=C_{\max}$ is the capital budget cap; all three stay fixed across cases and seeds.
+
+\subsection{Optimization and Validation Algorithms}
+The PSO uses 40 particles, 50 iterations, inertia weight $w=0.7$, and acceleration coefficients $c_1=c_2=1.5$. Candidate vectors are decoded and repaired to satisfy location, unit-count, rating, step, and budget bounds. Every candidate installation plan is evaluated across all development scenarios; only operational dispatch and switching may vary among scenarios. The best feasible fixed plan is frozen before testing and compared with the cases in \autoref{tab:cases}. Algorithm~\ref{alg:fixed-plan-pso} sets out the plan selection, and Algorithm~\ref{alg:monte-carlo-evaluation} the out-of-sample evaluation.
+
+\textbf{Operational dispatch.} For each scenario-hour, $u_{s,t}$ is chosen by a greedy local search. It starts with $P_{g,s,t}=a_{g,s,t}P_g$, $Q_{g,s,t}=0$, and all capacitor steps off. It then tries changes of one capacitor step or 50 kvar of DG reactive power, within the limits above, and accepts the move that most reduces $w_LP_{\mathrm{loss}}/\bar{P}_{\mathrm{base}}+w_V\Delta V/\overline{\Delta V}_{\mathrm{base}}+\lambda v$, where $\Delta V$ is the mean bus-voltage deviation, bars denote C0 hourly means, and $v$ is the summed voltage excess (p.u.) and fractional branch overload. The search stops when no move improves or after 30 power-flow solves. $P_{g,s,t}$ is curtailed in 10\% steps only if overvoltage or overload remains.
+
+\textbf{Constraint handling.} Location, unit-count, rating, step, and budget bounds are hard: an invalid particle is repaired by removing capacitor steps or reducing DG ratings until capital cost is at most $C_{\max}$. Network limits are soft during the search, with fitness $F_p(x)=F(x)+\lambda\bar{v}(x)$, where $\bar{v}$ is the probability-weighted mean hourly $v$ and $\lambda=100$. A plan is feasible only if $\bar{v}=0$, and feasible plans rank above infeasible ones. A non-convergent power flow is retried from a flat start; if it still fails, the candidate receives $F_p=10^6$. During evaluation, such days are counted as infeasible and excluded from the means of all cases alike.
+
+\textbf{Comparison fairness.} C0--C4 use the same evaluation days and dispatch rule; C1--C4 plans are frozen but re-dispatched every hour. C3 is planned on the mean demand and renewable profile of the development set. C5 optimizes both the installation $X_s$ and dispatch $u_{s,t}$ separately for each day, under the same bounds and budget. Because this costs a full PSO run per day, it is computed once, outside the Monte Carlo loop, for a fixed random sample of 30 evaluation days and compared with C4 on those days. It is a best-found benchmark, not a proven lower bound.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{p{0.27\textwidth}YY}
+\toprule
+\textbf{Case} & \textbf{Planning method} & \textbf{Purpose}\\
+\midrule
+C0: Base & No DG and no SCB & Uncompensated reference.\\
+C1: DG-only & DG plan optimized without SCBs & Isolates active-power support.\\
+C2: SCB-only & SCB plan optimized without DG & Isolates reactive compensation.\\
+C3: Joint deterministic & Joint plan optimized on one nominal condition & Represents single-scenario planning.\\
+C4: Joint multi-scenario & One fixed plan selected across development scenarios & Proposed method.\\
+C5: Scenario-specific ideal & Installation and dispatch optimized per sampled day & Oracle benchmark only; not an implementable plan.\\
+\bottomrule
+\end{tabularx}
+\caption[Comparative cases for independent evaluation]{Comparative cases for independent evaluation.}
+\label{tab:cases}
+\end{table}
+
+\begin{algorithm}[H]
+\small
+\caption{Fixed-plan multi-scenario PSO}
+\label{alg:fixed-plan-pso}
+\begin{algorithmic}[1]
+\Require IEEE 33-bus network, development scenarios $\mathcal{S}_{\mathrm{dev}}$, equipment costs and limits, PSO parameters
+\Ensure Best fixed installation plan $x^*$
+\State Initialize $N$ particle positions and velocities encoding fixed DG--SCB plans
+\For{$i=1,\ldots,N$}
+  \State Decode and repair $x_i$; initialize personal best $pbest_i$
+\EndFor
+\State Set $gbest$ to the best feasible initial particle
+\While{stopping criterion is not met}
+  \For{each particle $i$}
+    \State Hold installation plan $x_i$ fixed across all development scenarios
+    \ForAll{$s\in\mathcal{S}_{\mathrm{dev}}$ and $t\in\mathcal{T}$}
+      \State Find $u_{s,t}$ by greedy local search, solving AC power flow per trial move
+      \State Record losses, voltages, and violation $v$ at the accepted $u_{s,t}$
+    \EndFor
+    \State Calculate penalized fitness $F_p(x_i)=F(x_i)+\lambda\bar{v}(x_i)$
+    \If{$x_i$ improves on $pbest_i$}
+      \State Update $pbest_i\gets x_i$
+    \EndIf
+  \EndFor
+  \State Update $gbest$ from the best personal best
+  \State Update particle velocities and positions; enforce planning bounds
+\EndWhile
+\State $x^*\gets gbest$
+\State \Return $x^*$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\small
+\caption{Out-of-sample Monte Carlo evaluation}
+\label{alg:monte-carlo-evaluation}
+\begin{algorithmic}[1]
+\Require Base network, frozen C1--C4 plans (C4 is $x^*$), independent evaluation days
+\Ensure Comparative technical and economic statistics
+\State Initialize accumulators, sample count $N\gets0$, and convergence counter
+\Repeat
+  \For{each new batch of up to 500 evaluation scenarios}
+    \For{each scenario $s$ in the batch}
+      \For{each comparison case $C\in\{\mathrm{C0},\ldots,\mathrm{C4}\}$}
+        \State Apply the frozen case plan; find $u_{s,t}$ by the dispatch rule
+        \State Record losses, voltage, loading, feasibility, and cost
+      \EndFor
+    \EndFor
+    \State Update accumulators and running estimates; increment $N$
+  \EndFor
+  \State Update the consecutive-batch convergence counter
+\Until{$N\geq1000$ and mean loss and voltage deviation change by less than 1\% for three consecutive batches}
+\State Optimize C5 $(X_s,u_{s,t})$ for 30 sampled days and compare with C4
+\State Summarize means, percentiles, confidence intervals, and feasibility rates
+\State Aggregate comparisons over 30 independent PSO seeds
+\State \Return comparative evaluation statistics
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Technical-Economic Lifecycle Assessment}
+Economic evaluation uses a 20-year horizon in Uganda Shillings (UGX), with 2026 as the base year, following lifecycle-costing principles (\litref{nist}{NIST, 2025}). Lifecycle cost includes capital expenditure, discounted operation and maintenance, discounted replacement, and any residual value:
+\begin{equation}
+LCC=C_{\mathrm{capex}}+
+\sum_{y=1}^{Y}\frac{C_{\mathrm{O\&M},y}+C_{\mathrm{replacement},y}}{(1+d)^y}
+-\frac{C_{\mathrm{residual}}}{(1+d)^Y},
+\qquad Y=20.
+\end{equation}
+Net present benefit is evaluated separately:
+\begin{equation}
+NPB=PV(\text{avoided network-loss energy cost})-PV(\text{incremental DG/SCB lifecycle cost}).
+\end{equation}
+\autoref{tab:parameters} lists the provisional inputs, which will be checked against supplier quotations and the prevailing Ugandan tariff before optimization. Equipment of life $L<Y$ is replaced once at 80\% of its capital cost; $C_{\mathrm{residual}}$ is the straight-line unused value, the last purchase cost multiplied by the fraction of life remaining in year $Y$.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{Yccc}
+\toprule
+\textbf{Parameter} & \textbf{PV} & \textbf{Wind} & \textbf{SCB}\\
+\midrule
+Capital cost (UGX per kW or kvar; DG includes inverter) & 3,500,000 & 5,000,000 & 50,000\\
+Annual O\&M (\% of capital cost) & 1.5 & 2.5 & 1.0\\
+Asset life $L$ (years) & 25 & 20 & 30\\
+Rating per unit & 50--1000 kW & 50--1000 kW & 1--10 steps of 50 kvar\\
+Maximum number of units & \multicolumn{2}{c}{5 DG in total} & 5\\
+\midrule
+\multicolumn{4}{l}{Energy tariff: UGX 500 per kWh; real discount rate $d=10\%$; capital cap $C_{\max}=C_{\mathrm{ref}}=$ UGX 12 billion.}\\
+\bottomrule
+\end{tabularx}
+\caption[Provisional planning and economic parameters]{Provisional planning and economic parameters.}
+\label{tab:parameters}
+\end{table}
+
+Avoided loss cost is the difference in energy losses between the uncompensated and compensated networks multiplied by the applicable energy tariff. DG electricity is not separately counted as a financial benefit merely because it is generated. Sensitivity tests vary the real discount rate over $\{6\%,10\%,14\%\}$, asset life over $\{15,20,25\}$ years, and capital, O\&M, and energy prices by $\pm20\%$.
+
+\subsection{Tools and Resources}
+The computational workflow uses Python 3 and scientific packages (NumPy, SciPy, pandas, and Matplotlib), with the IEEE 33-bus benchmark and an AC power-flow solver; MATLAB/Simulink may be used for optional cross-checking. GPU credit supports accelerated parallel computation, and a network disk provides persistent storage of experimental results; costs are given in \autoref{tab:budget}. Hourly weather inputs are obtained from \litref{nasa}{NASA POWER} where available. Scripts, data provenance, random seeds, software versions, and outputs will be archived to support reproducibility.
+
+\textbf{Compute estimate.} At a planning figure of 2 ms per power flow and at most 30 solves per hour, one C4 seed needs $2{,}000\times288\times30\approx17$ million solves: about 10 hours on one core, or 1.2 hours with particles evaluated in parallel on eight cores. Thirty seeds need about 36 hours; C1--C4 together about 5 days; and evaluation of up to 2,500 days plus C5 about one further day. A pilot in March 2027 will replace these figures with measured times. If the projected total exceeds two weeks, C1--C3 will use 10 seeds and $|\mathcal{S}_{\mathrm{dev}}|$ will fall to 8, with all runs to finish by 30 April 2027.
+
+\subsection{Ethical Considerations}
+No human-subject or personal data are required. Any third-party utility data will be handled under applicable institutional confidentiality policies.
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{0.1em}
+\bibitem{ref:alotaibi} Alotaibi, M. A., \& Attia, H. A. (2020). Impact of distributed generation on the protection systems of distribution networks: Analysis and remedies. \emph{IET Generation, Transmission \& Distribution, 14}(21), 4653--4670. \url{https://doi.org/10.1049/iet-gtd.2019.1652}
+\bibitem{ref:ardakan} Ardakan, A. G., Anaraki, A. S., \& Mazidi, M. (2026). Reconfiguration of active medium- and low-voltage distribution networks based on multi-agent systems and mutual support capacity. \emph{Energy Reports, 16}, 109561. \url{https://doi.org/10.1016/j.egyr.2026.109561}
+\bibitem{ref:baran} Baran, M. E., \& Wu, F. F. (1989). Network reconfiguration in distribution systems for loss reduction and load balancing. \emph{IEEE Transactions on Power Delivery, 4}(2), 1401--1407. \url{https://doi.org/10.1109/61.25627}
+\bibitem{ref:darwazeh} Darwazeh, D., Al-Shboul, A., Al-Othman, M., \& Abapour, M. (2022). Integration of distributed generation and capacitor banks in distribution networks: A review of analytical, meta-heuristic, and hybrid techniques. \emph{IEEE Access, 10}, 84310--84332. \url{https://doi.org/10.1109/ACCESS.2022.3198541}
+\bibitem{ref:dileo} Di Leo, P., Malgaroli, G., Spertino, F., \& Ciocia, A. (2026). Renewable energy integration in emerging electricity grids: Technologies, challenges, and system-level perspectives. \emph{Applied Sciences, 16}(10), 5124. \url{https://doi.org/10.3390/app16105124}
+\bibitem{ref:ieee} IEEE. (2018). \emph{IEEE Std 1547-2018: Standard for Interconnection and Interoperability of Distributed Energy Resources}. \url{https://standards.ieee.org/ieee/1547/5915/}
+\bibitem{ref:kennedy} Kennedy, J., \& Eberhart, R. (1995). Particle swarm optimization. In \emph{Proceedings of ICNN'95} (Vol. 4, pp. 1942--1948). \url{https://doi.org/10.1109/ICNN.1995.488968}
+\bibitem{ref:leghari} Leghari, Z. H., Kumar, M., Shaikh, P. H., Kumar, L., \& Tran, Q. T. (2022). A critical review of optimization strategies for simultaneous integration of distributed generation and capacitor banks in power distribution networks. \emph{Energies, 15}(21), 8258. \url{https://doi.org/10.3390/en15218258}
+\bibitem{ref:majeed} Majeed, I. B., Acakpovi, A., Eduful, G., Michael, M. B., \& Abubakar, R. (2019). Migration from low to high voltage distribution system: An optimization of selected unit transformers using linear programming with MATLAB. \emph{Procedia Manufacturing, 35}, 552--560. \url{https://doi.org/10.1016/j.promfg.2019.05.078}
+\bibitem{ref:malgaroli} Malgaroli, G., Spertino, F., Ciocia, A., \& Di Leo, P. (2026). Sustainability-oriented planning of capacitor banks for loss reduction and voltage improvement in radial distribution feeders. \emph{Sustainability, 18}(8), 4025. \url{https://doi.org/10.3390/su18084025}
+\bibitem{ref:malika} Malika, B. K., Pattanaik, V., Sahu, B. K., Rout, P. K., Panda, S., \& Bajaj, M. (2024). Optimal distributed generation and shunt capacitor bank placement in microgrid distribution planning for enhanced performance. \emph{Neural Computing and Applications, 37}(22), 17363--17388. \url{https://doi.org/10.1007/s00521-024-10503-9}
+\bibitem{ref:manandhar} Manandhar, N., Shakya, S. R., \& Bhattrai, S. (2023). Optimal network reconfiguration and distributed generation integration for power loss minimization and voltage profile enhancement in radial distribution system. \emph{Journal of Innovations in Engineering Education, 6}(1), 154--163. \url{https://doi.org/10.3126/jiee.v6i1.48006}
+\bibitem{ref:matpower} MATPOWER. (n.d.). \emph{case33bw: 33-bus distribution system from Baran \& Wu}. \url{https://matpower.org/docs/ref/matpower6.0/case33bw.html}
+\bibitem{ref:massoud} Massoud, R., Ibrahim, A., \& El-Hajj, M. (2024). Intelligent fault detection and diagnostic systems for electric utilities: A review of non-technical loss prevention in advanced metering environments. \emph{Journal of Advanced Transportation and Infrastructure Research, 8}(2), 112--129.
+\bibitem{ref:mosbah} Mosbah, M., El-Hawary, M. E., \& Al-Amoudi, A. (2025). Optimal planning and placement of capacitor in distribution systems under dynamic variations. \emph{Energy Reports, 11}, 219--231. \url{https://doi.org/10.1016/j.egyr.2025.01.012}
+\bibitem{ref:naik} Naik, S. S., Khatod, D. K., \& Sharma, M. P. (2013). Optimal allocation of distributed generation and capacitor banks in a radial distribution system for power loss minimization and voltage profile improvement. \emph{International Journal of Electrical Power \& Energy Systems, 45}(1), 423--432. \url{https://doi.org/10.1016/j.ijepes.2012.09.018}
+\bibitem{ref:nasa} NASA POWER. (n.d.). \emph{Hourly API: Solar and meteorological time series}. \url{https://power.larc.nasa.gov/docs/services/api/temporal/hourly/}
+\bibitem{ref:nist} NIST. (2025). \emph{Life Cycle Costing Manual (NIST Handbook 135e2025)}. \url{https://nvlpubs.nist.gov/nistpubs/hb/2025/NIST.HB.135e2025.pdf}
+\bibitem{ref:nrel} NREL. (2014). \emph{PVWatts Version 5 Manual} (NREL/TP-6A20-62641). \url{https://www.nrel.gov/docs/fy14osti/62641.pdf}
+\bibitem{ref:parvizi} Parvizi, P., Jalilian, M., Amidi, A. M., Zangeneh, M. R., \& Riba, J.-R. (2025). Technical losses in power networks: Mechanisms, mitigation strategies, and future directions. \emph{Electronics, 14}(17), 3442. \url{https://doi.org/10.3390/electronics14173442}
+\bibitem{ref:sadiq} Sadiq, E. H., \& Antar, R. K. (2024). Minimizing power losses in distribution networks: A comprehensive review. \emph{Chinese Journal of Electrical Engineering, 10}(4), 20--36. \url{https://doi.org/10.23919/CJEE.2024.000093}
+\bibitem{ref:sajjadi} Sajjadi, S. M., Haghifam, M.-R., \& Salehi, J. (2013). Simultaneous placement of distributed generation and capacitors in distribution networks considering voltage stability index. \emph{International Journal of Electrical Power \& Energy Systems, 46}, 366--375. \url{https://doi.org/10.1016/j.ijepes.2012.10.027}
+\bibitem{ref:seo} Seo, J., \& Cha, H. (2022). Comparative analysis of unbalanced three-phase grid current compensation methods for the Scott transformer-based grid. \emph{Journal of Electrical Engineering \& Technology, 18}, 383--391. \url{https://doi.org/10.1007/s42835-022-01270-5}
+\bibitem{ref:tostado} Tostado-V\'eliz, M., Ar\'evalo, P., \& Jurado, F. (2023). Optimal integration of distribution network reconfiguration and conductor selection in power distribution systems via MILP. \emph{Energies, 16}(19), 6998. \url{https://doi.org/10.3390/en16196998}
+\bibitem{ref:yadav} Yadav, N. K., \& Das, S. (2025). Multi-objective optimization for distributed generator and shunt capacitor placement considering voltage-dependent nonlinear load models. \emph{Swarm and Evolutionary Computation, 92}, 101782. \url{https://doi.org/10.1016/j.swevo.2024.101782}
+\end{thebibliography}
+
+\newpage
+\appendix
+\section{Appendix}
+\subsection{Work Plan (January--May 2027)}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{Yccccc}
+\toprule
+\textbf{Activity} & \textbf{Jan} & \textbf{Feb} & \textbf{Mar} & \textbf{Apr} & \textbf{May}\\
+\midrule
+Consolidate literature; confirm data, costs, and limits & X & & & &\\
+Build and verify IEEE 33-bus base-case model & X & X & & &\\
+Develop load/renewable scenarios and 70/30 split & & X & X & &\\
+Implement fixed-plan PSO and operational constraints & & & X & X &\\
+Comparative runs (C0--C5), repeated seeds, convergence & & & & X &\\
+Lifecycle economics, sensitivity, and interpretation & & & & X & X\\
+Write-up, supervisor review, revisions, and submission & & & & & X\\
+\bottomrule
+\end{tabularx}
+\caption[Five-month implementation schedule]{Five-month implementation schedule.}
+\label{tab:workplan}
+\end{table}
+
+\subsection{Budget}
+\autoref{tab:budget} gives the estimated budget for January--May 2027. The software and computing items follow the tools and equipment identified for this study (Simulink, SciPy, Python, GPU credit, and network disk). Amounts are planning estimates and are subject to prevailing prices.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{Ylr}
+\toprule
+\textbf{Item} & \textbf{Basis} & \textbf{Cost (UGX)}\\
+\midrule
+\multicolumn{3}{l}{\emph{Software}}\\
+Python, SciPy, and supporting libraries & Open source & 0\\
+MATLAB/Simulink for optional cross-checking & Student licence & 250,000\\
+\midrule
+\multicolumn{3}{l}{\emph{Hardware and computing}}\\
+GPU credit for accelerated parallel computation & Lump sum & 800,000\\
+Network disk for persistence of experimental results & 5 months @ 40,000 & 200,000\\
+\midrule
+\multicolumn{3}{l}{\emph{Research operations}}\\
+Internet data & 5 months @ 100,000 & 500,000\\
+Access to literature and standards & Lump sum & 200,000\\
+Stationery & Lump sum & 100,000\\
+Printing and binding of drafts and final copies & Lump sum & 350,000\\
+Communication and local transport for supervision & 5 months @ 80,000 & 400,000\\
+Dissemination of findings (seminar) & Lump sum & 300,000\\
+\midrule
+Subtotal & & 3,100,000\\
+Contingency & 10\% of subtotal & 310,000\\
+\midrule
+\textbf{Total} & & \textbf{3,410,000}\\
+\bottomrule
+\end{tabularx}
+\caption[Estimated research budget]{Estimated research budget.}
+\label{tab:budget}
+\end{table}
+
+\end{document}
